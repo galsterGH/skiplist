@@ -485,6 +485,180 @@ func TestEquality(t *testing.T) {
 	}
 }
 
+// TestFloor tests the Floor operation
+func TestFloor(t *testing.T) {
+	sl := New[int, string](intLess)
+
+	// Test on empty list
+	_, _, found := sl.Floor(10)
+	if found {
+		t.Error("expected Floor to return false on empty list")
+	}
+
+	// Insert: 10, 20, 30, 40, 50
+	sl.Set(10, "ten")
+	sl.Set(20, "twenty")
+	sl.Set(30, "thirty")
+	sl.Set(40, "forty")
+	sl.Set(50, "fifty")
+
+	// Test exact match
+	k, v, found := sl.Floor(30)
+	if !found {
+		t.Error("expected to find floor for 30")
+	}
+	if k != 30 || v != "thirty" {
+		t.Errorf("expected (30, 'thirty'), got (%d, %q)", k, v)
+	}
+
+	// Test key between elements (should return largest key < search key)
+	k, v, found = sl.Floor(25)
+	if !found {
+		t.Error("expected to find floor for 25")
+	}
+	if k != 20 || v != "twenty" {
+		t.Errorf("expected (20, 'twenty'), got (%d, %q)", k, v)
+	}
+
+	// Test key less than all elements
+	_, _, found = sl.Floor(5)
+	if found {
+		t.Error("expected Floor(5) to return false")
+	}
+
+	// Test key greater than all elements (should return largest element)
+	k, v, found = sl.Floor(100)
+	if !found {
+		t.Error("expected to find floor for 100")
+	}
+	if k != 50 || v != "fifty" {
+		t.Errorf("expected (50, 'fifty'), got (%d, %q)", k, v)
+	}
+
+	// Test floor at boundaries
+	k, v, found = sl.Floor(10)
+	if !found {
+		t.Error("expected to find floor for 10")
+	}
+	if k != 10 || v != "ten" {
+		t.Errorf("expected (10, 'ten'), got (%d, %q)", k, v)
+	}
+
+	k, v, found = sl.Floor(50)
+	if !found {
+		t.Error("expected to find floor for 50")
+	}
+	if k != 50 || v != "fifty" {
+		t.Errorf("expected (50, 'fifty'), got (%d, %q)", k, v)
+	}
+}
+
+// TestCeil tests the Ceil operation
+func TestCeil(t *testing.T) {
+	sl := New[int, string](intLess)
+
+	// Test on empty list
+	_, _, found := sl.Ceil(10)
+	if found {
+		t.Error("expected Ceil to return false on empty list")
+	}
+
+	// Insert: 10, 20, 30, 40, 50
+	sl.Set(10, "ten")
+	sl.Set(20, "twenty")
+	sl.Set(30, "thirty")
+	sl.Set(40, "forty")
+	sl.Set(50, "fifty")
+
+	// Test exact match
+	k, v, found := sl.Ceil(30)
+	if !found {
+		t.Error("expected to find ceil for 30")
+	}
+	if k != 30 || v != "thirty" {
+		t.Errorf("expected (30, 'thirty'), got (%d, %q)", k, v)
+	}
+
+	// Test key between elements (should return smallest key >= search key)
+	k, v, found = sl.Ceil(25)
+	if !found {
+		t.Error("expected to find ceil for 25")
+	}
+	if k != 30 || v != "thirty" {
+		t.Errorf("expected (30, 'thirty'), got (%d, %q)", k, v)
+	}
+
+	// Test key less than all elements (should return smallest element)
+	k, v, found = sl.Ceil(5)
+	if !found {
+		t.Error("expected to find ceil for 5")
+	}
+	if k != 10 || v != "ten" {
+		t.Errorf("expected (10, 'ten'), got (%d, %q)", k, v)
+	}
+
+	// Test key greater than all elements
+	_, _, found = sl.Ceil(100)
+	if found {
+		t.Error("expected Ceil(100) to return false")
+	}
+
+	// Test ceil at boundaries
+	k, v, found = sl.Ceil(10)
+	if !found {
+		t.Error("expected to find ceil for 10")
+	}
+	if k != 10 || v != "ten" {
+		t.Errorf("expected (10, 'ten'), got (%d, %q)", k, v)
+	}
+
+	k, v, found = sl.Ceil(50)
+	if !found {
+		t.Error("expected to find ceil for 50")
+	}
+	if k != 50 || v != "fifty" {
+		t.Errorf("expected (50, 'fifty'), got (%d, %q)", k, v)
+	}
+}
+
+// TestFloorCeilSingleElement tests Floor and Ceil with a single element
+func TestFloorCeilSingleElement(t *testing.T) {
+	sl := New[int, string](intLess)
+	sl.Set(42, "answer")
+
+	// Floor tests
+	k, v, found := sl.Floor(42)
+	if !found || k != 42 || v != "answer" {
+		t.Errorf("Floor(42) expected (42, 'answer', true), got (%d, %q, %v)", k, v, found)
+	}
+
+	k, v, found = sl.Floor(50)
+	if !found || k != 42 || v != "answer" {
+		t.Errorf("Floor(50) expected (42, 'answer', true), got (%d, %q, %v)", k, v, found)
+	}
+
+	_, _, found = sl.Floor(30)
+	if found {
+		t.Error("Floor(30) should return false")
+	}
+
+	// Ceil tests
+	k, v, found = sl.Ceil(42)
+	if !found || k != 42 || v != "answer" {
+		t.Errorf("Ceil(42) expected (42, 'answer', true), got (%d, %q, %v)", k, v, found)
+	}
+
+	k, v, found = sl.Ceil(30)
+	if !found || k != 42 || v != "answer" {
+		t.Errorf("Ceil(30) expected (42, 'answer', true), got (%d, %q, %v)", k, v, found)
+	}
+
+	_, _, found = sl.Ceil(50)
+	if found {
+		t.Error("Ceil(50) should return false")
+	}
+}
+
 // BenchmarkSet benchmarks insertion performance
 func BenchmarkSet(b *testing.B) {
 	sl := New[int, int](intLess)

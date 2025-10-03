@@ -209,3 +209,40 @@ func (sl *SkipList[K, V]) Delete(key K) (old V, succ bool) {
 
 	return old, succ
 }
+
+// Floor returns the largest key-value pair with key <= the given key.
+// Returns (key, value, true) if found, or (zero-values, false) if all keys are greater than the search key.
+//
+// Time complexity: O(log n) average case.
+func (sl *SkipList[K, V]) Floor(key K) (k K, v V, ok bool) {
+	prev := sl.predecessors(key)[0]
+
+	// Check for exact match first
+	if prev.forwardTower[0] != nil && sl.eq(prev.forwardTower[0].key, key) {
+		return prev.forwardTower[0].key, prev.forwardTower[0].value, true
+	}
+
+	// No exact match - return predecessor if it's not the head sentinel
+	if prev != sl.head {
+		return prev.key, prev.value, true
+	}
+
+	// All keys are greater than search key
+	return k, v, false
+}
+
+// Ceil returns the smallest key-value pair with key >= the given key.
+// Returns (key, value, true) if found, or (zero-values, false) if all keys are less than the search key.
+//
+// Time complexity: O(log n) average case.
+func (sl *SkipList[K, V]) Ceil(key K) (k K, v V, ok bool) {
+	prev := sl.predecessors(key)[0]
+
+	// Check if there's a next node
+	if prev.forwardTower[0] == nil {
+		return k, v, false
+	}
+
+	// Return the next node (which is >= key)
+	return prev.forwardTower[0].key, prev.forwardTower[0].value, true
+}
